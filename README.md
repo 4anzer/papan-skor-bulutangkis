@@ -48,4 +48,5 @@ Nilai aturan ada di [`badminton_rules.dart`](app/lib/services/badminton_rules.da
 - `app/lib/data` dan `app/lib/providers` menangani penyimpanan SQLite dan status aplikasi.
 - `app/lib/screens` dan `app/lib/widgets` berisi tampilan Flutter.
 - `app/test` berisi pengujian aturan, penyimpanan, dan alur layar.
-- `design` berisi rancangan tampilan. `core_sandbox` menyimpan prototipe awal mesin skor. Implementasi yang dipakai aplikasi ada di `app`.
+- `design` berisi rancangan tampilan dan mockup layar.
+- `docs/brief.md` berisi rangkuman soal UAS dan keputusan rancangan.
