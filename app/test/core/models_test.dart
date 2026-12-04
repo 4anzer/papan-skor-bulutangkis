@@ -100,6 +100,42 @@ void main() {
       },
     );
 
+    test('salinan nama disimpan dengan pemisah |', () {
+      final map = matchOf(type: MatchType.doubles).toMap();
+
+      expect(map['side_a_names'], 'Made Arya Putra|Putu Agus Wirawan');
+      expect(map['side_b_names'], 'Ketut Dwi Santika|Komang Yoga Pratama');
+      // Kolom NOT NULL: tanpa nama pun tetap teks kosong, bukan null.
+      expect(
+        matchOf().copyWith(sideANames: const []).toMap()['side_a_names'],
+        '',
+      );
+    });
+
+    test('nama dengan koma tetap utuh lewat round trip', () {
+      final match = matchOf().copyWith(
+        sideANames: const ['Santika, Ketut Dwi'],
+        sideBNames: const ['Wirawan'],
+      );
+      final hasil = Match.fromMap(match.toMap());
+
+      expect(hasil.sideANames, ['Santika, Ketut Dwi']);
+      expect(hasil.namesOf(Side.b), ['Wirawan']);
+      expect(hasil.nameOf(Side.a, 0), 'Santika, Ketut Dwi');
+      expect(hasil.nameOf(Side.a, 1), isNull);
+    });
+
+    test('nama tetap ada walau pemainnya sudah dihapus dari daftar', () {
+      final match = Match.fromMap({
+        ...matchOf(type: MatchType.doubles).toMap(),
+        'side_a': '',
+      });
+
+      expect(match.sideA, isEmpty);
+      expect(match.sideANames, hasLength(2));
+      expect(match.nameOf(Side.a, 1), 'Putu Agus Wirawan');
+    });
+
     test('fromMap juga menerima status gaya lama "inProgress"', () {
       final hasil = Match.fromMap({
         ...matchOf().toMap(),

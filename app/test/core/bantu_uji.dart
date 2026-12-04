@@ -1,4 +1,4 @@
-﻿import 'package:skor_bulutangkis/badminton_core.dart';
+import 'package:skor_bulutangkis/badminton_core.dart';
 
 /// 'ABBA' -> ['A','B','B','A'], supaya test enak dibaca.
 List<String> r(String teks) => teks.split('');
@@ -34,6 +34,12 @@ Match matchOf({
   type: type,
   sideA: type == MatchType.singles ? const [10] : const [10, 11],
   sideB: type == MatchType.singles ? const [20] : const [20, 21],
+  sideANames: type == MatchType.singles
+      ? const ['Made Arya Putra']
+      : const ['Made Arya Putra', 'Putu Agus Wirawan'],
+  sideBNames: type == MatchType.singles
+      ? const ['Ketut Dwi Santika']
+      : const ['Ketut Dwi Santika', 'Komang Yoga Pratama'],
   firstServer: firstServer,
   rallies: rallies,
   status: status,
@@ -41,6 +47,23 @@ Match matchOf({
   createdAt: DateTime(2026, 12, 4, 10),
   finishedAt: finishedAt,
 );
+
+/// Keadaan pertandingan dengan beberapa game yang sudah selesai (pasangan
+/// skor) lalu skor game yang sedang berjalan.
+MatchState stateWith({
+  List<(int, int)> finished = const [],
+  int a = 0,
+  int b = 0,
+  MatchEngine engine = const MatchEngine(),
+  MatchType type = MatchType.singles,
+  Side firstServer = Side.a,
+}) {
+  final rallies = <String>[
+    for (final (skorA, skorB) in finished) ...ralliesForScore(skorA, skorB),
+    ...ralliesForScore(a, b),
+  ];
+  return engine.compute(type: type, firstServer: firstServer, rallies: rallies);
+}
 
 /// Pertandingan yang sudah selesai 2-0 untuk sisi A (aturan standar).
 Match finishedMatch({MatchEngine engine = const MatchEngine()}) {

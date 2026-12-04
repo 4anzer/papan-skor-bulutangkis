@@ -26,6 +26,30 @@ List<int> parsePlayerIds(Object? value) {
 /// [1, 2] -> '1,2'.
 String encodePlayerIds(Iterable<int> ids) => ids.join(',');
 
+/// Pemisah salinan nama pemain. Bukan koma, karena nama boleh berisi koma.
+const String nameSeparator = '|';
+
+/// 'Made Arya|Putu Agus' -> ['Made Arya', 'Putu Agus'].
+/// Nama kosong dibuang, spasi di ujung dipangkas.
+List<String> parseNames(Object? value) {
+  final sumber = switch (value) {
+    String teks => teks.split(nameSeparator),
+    List<Object?> daftar => daftar.map((e) => e?.toString() ?? '').toList(),
+    _ => const <String>[],
+  };
+  return sumber
+      .map((nama) => nama.trim())
+      .where((nama) => nama.isNotEmpty)
+      .toList();
+}
+
+/// ['Made Arya', 'Putu Agus'] -> 'Made Arya|Putu Agus'.
+/// Pemisah di dalam nama diganti spasi supaya baris tetap bisa dibaca kembali.
+String encodeNames(Iterable<String> names) => names
+    .map((nama) => nama.replaceAll(nameSeparator, ' ').trim())
+    .where((nama) => nama.isNotEmpty)
+    .join(nameSeparator);
+
 /// 'ABBA' atau ['A','B'] -> ['A','B','B','A']. Huruf lain dibuang.
 List<String> parseRallies(Object? value) {
   final sumber = switch (value) {
