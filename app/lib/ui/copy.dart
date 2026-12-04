@@ -1,3 +1,8 @@
+import '../badminton_core.dart';
+
+/// Seluruh teks UI. Pesan validasi diambil dari [FormMessages] dan teks durasi
+/// dari `services/formatters.dart`, supaya satu teks hanya ditulis sekali;
+/// label kotak servis datang dari `ServiceCourt.label`.
 abstract final class AppCopy {
   static const appName = 'Skor Kok';
   static const navHome = 'Beranda';
@@ -9,7 +14,7 @@ abstract final class AppCopy {
   static const homeLoad = 'Memuat pertandingan.';
   static const homeError = 'Pertandingan tidak bisa dimuat.';
   static const recent = 'Terakhir';
-  static const live = 'Berlangsung';
+  static const live = liveText;
   static const retry = 'Coba lagi';
   static const back = 'Kembali';
   static const cancel = 'Batal';
@@ -42,16 +47,14 @@ abstract final class AppCopy {
   static const fieldClub = 'Klub';
   static const hintClub = 'Boleh dikosongkan';
   static const deletePlayer = 'Hapus pemain';
-  static const errNameEmpty = 'Isi nama pemain.';
-  static const errNameShort = 'Nama minimal 2 karakter.';
-  static const errNameLong = 'Nama maksimal 40 karakter.';
-  static const errNameDigit = 'Nama tidak boleh berisi angka.';
-  static const errNameChar =
-      'Nama hanya huruf, spasi, tanda hubung, apostrof, atau titik.';
-  static const errClubShort = 'Klub minimal 2 karakter.';
-  static const errClubLong = 'Klub maksimal 40 karakter.';
-  static const errClubChar =
-      'Klub hanya huruf, spasi, tanda hubung, apostrof, atau titik.';
+  static const errNameEmpty = FormMessages.errNameEmpty;
+  static const errNameShort = FormMessages.errNameShort;
+  static const errNameLong = FormMessages.errNameLong;
+  static const errNameDigit = FormMessages.errNameDigit;
+  static const errNameChar = FormMessages.errNameChar;
+  static const errClubShort = FormMessages.errClubShort;
+  static const errClubLong = FormMessages.errClubLong;
+  static const errClubChar = FormMessages.errClubChar;
   static const setupTitle = 'Pertandingan baru';
   static const setupKind = 'Jenis';
   static const singles = 'Tunggal';
@@ -76,20 +79,20 @@ abstract final class AppCopy {
   static const fieldNote = 'Catatan';
   static const hintNote = 'Catatan wasit, kalau ada';
   static const startMatch = 'Mulai pertandingan';
-  static const errPickA = 'Pilih pemain sisi A.';
-  static const errPickB = 'Pilih pemain sisi B.';
-  static const errPickA2 = 'Pilih dua pemain untuk sisi A.';
-  static const errPickB2 = 'Pilih dua pemain untuk sisi B.';
-  static const errDup = 'Pemain ini sudah ada di pertandingan.';
-  static const errServe = 'Pilih siapa yang servis duluan.';
+  static const errPickA = FormMessages.errPickA;
+  static const errPickB = FormMessages.errPickB;
+  static const errPickA2 = FormMessages.errPickA2;
+  static const errPickB2 = FormMessages.errPickB2;
+  static const errDup = FormMessages.errDup;
+  static const errServe = FormMessages.errServe;
   static const discardTitle = 'Buang susunan ini?';
   static const discardBody = 'Pilihan pemain belum disimpan.';
   static const discard = 'Buang';
   static const stay = 'Tetap di sini';
-  static const errEvent = 'Nama turnamen maksimal 60 karakter.';
-  static const errEventChar =
-      'Turnamen hanya huruf, angka, spasi, atau tanda hubung.';
-  static const errNote = 'Catatan maksimal 200 karakter.';
+  static const errEvent = FormMessages.errEvent;
+  static const errEventChar = FormMessages.errEventChar;
+  static const errNote = FormMessages.errNote;
+  static const errNoteChar = FormMessages.errNoteChar;
   static String gameN(int n) => 'Game $n';
   static String gamesLine(int a, int b) => 'kedudukan $a–$b';
   static String bannerGame(String sisi) => 'Poin penentu game · $sisi';
@@ -98,8 +101,6 @@ abstract final class AppCopy {
   static const bannerMatchBoth = 'Poin penentu pertandingan · kedua sisi';
   static const serve = 'Servis';
   static const receive = 'Terima';
-  static const courtR = 'Kanan';
-  static const courtL = 'Kiri';
   static const undo = 'Batal poin';
   static const undoNone = 'Belum ada poin';
   static String zoneA11y(String sisi, String nama, int n) =>
@@ -119,10 +120,6 @@ abstract final class AppCopy {
   static const detailTitle = 'Hasil';
   static const detailLive = 'Pertandingan';
   static const notFound = 'Pertandingan tidak ditemukan.';
-  static const durUnder = 'kurang dari 1 mnt';
-  static String durMin(int n) => '$n mnt';
-  static String durHour(int jam, int menit) => '$jam jam $menit mnt';
-  static String durLive(String durasi) => 'Berlangsung · $durasi';
   static const streak = 'Beruntun terpanjang';
   static String streakN(int n) => '$n poin';
   static const rally = 'Jalannya poin';

@@ -89,10 +89,6 @@ String? validateClub(String? value) {
   return null;
 }
 
-/// Nama lain untuk [validateClub], dipakai layar form pemain supaya pasangan
-/// validatornya terbaca sejajar dengan [validatePlayerName].
-String? validatePlayerClub(String? value) => validateClub(value);
-
 /// Nama turnamen: opsional, maksimal 60 karakter, huruf, angka, spasi, dan
 /// tanda hubung.
 String? validateTournament(String? value) {

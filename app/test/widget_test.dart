@@ -132,6 +132,80 @@ void main() {
     ),
     seedMatch: true,
   );
+
+  _testApp(
+    'ganda menampilkan server dan penerima sesuai rotasi BWF',
+    (tester, container) async {
+      container.read(appRouterProvider).go('/pertandingan/1/skor');
+      await _until(tester, _key('score_a'));
+
+      // Awal game: pemain kotak kanan yang servis, penerimanya pemain kanan lawan.
+      expect(find.textContaining('${AppCopy.serve} · Arya'), findsOneWidget);
+      expect(find.textContaining('${AppCopy.receive} · Dwi'), findsOneWidget);
+
+      // Sisi servis menang: server tetap Arya, pindah ke kotak kiri, jadi
+      // penerimanya pemain kiri lawan.
+      await _tap(tester, 'score_a');
+      await _until(tester, find.textContaining('${AppCopy.receive} · Yoga'));
+      expect(find.textContaining('${AppCopy.serve} · Arya'), findsOneWidget);
+
+      // Sisi penerima menang: servis pindah ke pemain B yang ada di kotak kiri.
+      await _tap(tester, 'score_b');
+      await _until(tester, find.textContaining('${AppCopy.serve} · Yoga'));
+      expect(find.textContaining('${AppCopy.receive} · Arya'), findsOneWidget);
+    },
+    seedMatch: true,
+    doubles: true,
+  );
+
+  _testApp(
+    'overlay game selesai tetap terbuka setelah layar diputar',
+    (tester, container) async {
+      container.read(appRouterProvider).go('/pertandingan/1/skor');
+      await _until(tester, _key('score_a'));
+      await _tap(tester, 'score_a');
+      await _tap(tester, 'score_a');
+      await _until(tester, _key('next_game'));
+
+      await tester.binding.setSurfaceSize(const Size(844, 390));
+      await tester.pumpAndSettle();
+      expect(_key('next_game'), findsOneWidget);
+
+      await _tap(tester, 'next_game');
+      await _until(tester, _key('score_a'));
+      expect(_key('next_game'), findsNothing);
+      expect(find.textContaining('${AppCopy.gameN(1)} · 2'), findsOneWidget);
+    },
+    engine: const MatchEngine(
+      rules: BadmintonRules(
+        pointsToWin: 2,
+        minLead: 1,
+        maxPoints: 3,
+        gamesToWin: 2,
+      ),
+    ),
+    seedMatch: true,
+  );
+
+  _testApp('dua ketukan cepat sebelum simpan selesai tetap jadi dua poin', (
+    tester,
+    container,
+  ) async {
+    final router = container.read(appRouterProvider);
+    router.go('/pertandingan/1/skor');
+    await _until(tester, _key('score_a'));
+
+    // Dua ketukan tanpa frame di antaranya, seperti wasit yang menekan cepat.
+    await tester.tap(_key('score_a'));
+    await tester.tap(_key('score_a'));
+    await _until(
+      tester,
+      find.descendant(of: _key('score_a'), matching: find.text('2')),
+    );
+
+    final saved = await container.read(matchRepositoryProvider).find(1);
+    expect(saved?.rallies, ['A', 'A']);
+  }, seedMatch: true);
 }
 
 Finder _key(String key) => find.byKey(ValueKey(key));
@@ -141,6 +215,7 @@ void _testApp(
   Future<void> Function(WidgetTester, ProviderContainer) run, {
   MatchEngine engine = const MatchEngine(),
   bool seedMatch = false,
+  bool doubles = false,
 }) {
   testWidgets(description, (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -157,7 +232,7 @@ void _testApp(
       ],
     );
     try {
-      if (seedMatch) await _seedMatch(container);
+      if (seedMatch) await _seedMatch(container, doubles: doubles);
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -175,18 +250,29 @@ void _testApp(
   });
 }
 
-Future<void> _seedMatch(ProviderContainer container) async {
+Future<void> _seedMatch(
+  ProviderContainer container, {
+  bool doubles = false,
+}) async {
   final players = container.read(playerRepositoryProvider);
   final now = DateTime(2026, 12, 4);
-  final a = await players.save(Player(name: 'Ayu', createdAt: now));
-  final b = await players.save(Player(name: 'Budi', createdAt: now));
+  Future<int> add(String name) async =>
+      (await players.save(Player(name: name, createdAt: now))).id!;
+
+  // Urutan nama ganda: kotak kanan lalu kotak kiri pada awal game.
+  final sideA = doubles
+      ? [await add('Arya'), await add('Agus')]
+      : [await add('Ayu')];
+  final sideB = doubles
+      ? [await add('Dwi'), await add('Yoga')]
+      : [await add('Budi')];
   await container
       .read(matchRepositoryProvider)
       .create(
         Match(
-          type: MatchType.singles,
-          sideA: [a.id!],
-          sideB: [b.id!],
+          type: doubles ? MatchType.doubles : MatchType.singles,
+          sideA: sideA,
+          sideB: sideB,
           firstServer: Side.a,
           createdAt: now,
         ),

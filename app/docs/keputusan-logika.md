@@ -44,9 +44,8 @@ eksplisit di DESIGN.md. Semua terkunci oleh unit test di `test/core/`.
     (`A-Z a-z À-Ö Ø-ö ø-ÿ Ā-ɏ`), ditambah tanda hubung, apostrof lurus dan
     miring, serta titik. Huruf non-Latin ditolak sebagai karakter.
 13. `validateNotes` menolak karakter kontrol, tetapi **mengizinkan baris baru**.
-    Pesannya `FormMessages.errNoteChar` — satu-satunya teks yang belum ada di
-    tabel microcopy DESIGN.md, jadi perlu persetujuan Luma. Alternatifnya:
-    bersihkan karakter kontrol tanpa pesan error.
+    Pesannya `FormMessages.errNoteChar`, satu-satunya teks di luar tabel
+    microcopy DESIGN.md; sudah disetujui Fairy untuk dipertahankan.
 14. `validateMatchSetup` memeriksa berurutan: sisi A, sisi B, pemain dobel,
     lalu servis. Slot yang belum terisi dikirim sebagai null, jadi
     `[10, null]` pada ganda tetap kurang satu pemain.
