@@ -30,6 +30,8 @@ void main() {
       'type',
       'side_a',
       'side_b',
+      'side_a_names',
+      'side_b_names',
       'first_server',
       'rallies',
       'status',
@@ -42,10 +44,12 @@ void main() {
 
     await db.insert('matches', {
       'type': 'singles',
-      'side_a': '[]',
-      'side_b': '[]',
+      'side_a': '1',
+      'side_b': '2',
+      'side_a_names': 'Ayu',
+      'side_b_names': 'Budi',
       'first_server': 'A',
-      'status': 'ongoing',
+      'status': 'in_progress',
       'created_at': '2026-12-04T00:00:00Z',
     });
     final match = (await db.query('matches')).single;

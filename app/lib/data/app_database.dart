@@ -56,6 +56,8 @@ class AppDatabase {
         type TEXT NOT NULL,
         side_a TEXT NOT NULL,
         side_b TEXT NOT NULL,
+        side_a_names TEXT NOT NULL,
+        side_b_names TEXT NOT NULL,
         first_server TEXT NOT NULL,
         rallies TEXT NOT NULL DEFAULT '',
         status TEXT NOT NULL,
