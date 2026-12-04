@@ -1,68 +1,225 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skor_bulutangkis/badminton_core.dart';
+import 'package:skor_bulutangkis/data/app_database.dart';
 import 'package:skor_bulutangkis/main.dart';
+import 'package:skor_bulutangkis/providers/app_providers.dart';
 import 'package:skor_bulutangkis/router/app_router.dart';
+import 'package:skor_bulutangkis/ui/copy.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-  testWidgets('switches tabs and returns from full-screen actions', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const ProviderScope(child: BadmintonApp()));
-    await tester.pumpAndSettle();
+  setUpAll(sqfliteFfiInit);
 
-    expect(find.text('Belum ada pertandingan'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('new_match')));
-    await tester.pumpAndSettle();
-    expect(find.text('Pertandingan baru'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+  _testApp(
+    'menambah pemain, memulai pertandingan, mencatat dan membatalkan poin',
+    (tester, container) async {
+      await _until(tester, find.text(AppCopy.homeEmpty));
+      await _tap(tester, 'nav_players');
+      await _until(tester, find.text(AppCopy.playersEmpty));
+      await _tap(tester, 'add_player');
+      await _tap(tester, 'save_player');
+      expect(find.text(AppCopy.errNameEmpty), findsOneWidget);
+      await _typeIn(tester, 'player_name', 'Ayu');
+      await _tap(tester, 'save_player');
+      await _until(tester, find.text('Ayu'));
 
-    await tester.tap(find.byKey(const ValueKey('nav_players')));
-    await tester.pumpAndSettle();
-    expect(find.text('Belum ada pemain'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('add_player')));
-    await tester.pumpAndSettle();
-    expect(find.text('Tambah pemain'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.text('Belum ada pemain'), findsOneWidget);
+      await _tap(tester, 'nav_home');
+      await _tap(tester, 'new_match');
+      await _tap(tester, 'start_match');
+      expect(find.text(AppCopy.errPickA), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('nav_history')));
-    await tester.pumpAndSettle();
-    expect(find.text('Belum ada riwayat pertandingan'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('nav_home')));
-    await tester.pumpAndSettle();
-    expect(find.text('Belum ada pertandingan'), findsOneWidget);
+      await _tap(tester, 'slot_a_1');
+      await _tap(tester, 'pick_player_1');
+      await _tap(tester, 'slot_b_1');
+      await _tap(tester, 'picker_add_player');
+      await _typeIn(tester, 'player_name', 'Budi');
+      await _tap(tester, 'save_player');
+      await _until(tester, find.textContaining('Pemain · Budi'));
+
+      await _tap(tester, 'serve_a');
+      await _tap(tester, 'start_match');
+      await _until(tester, _key('score_a'));
+      final scoreA = find.descendant(
+        of: _key('score_a'),
+        matching: find.text('0'),
+      );
+      expect(scoreA, findsOneWidget);
+
+      await _tap(tester, 'score_a');
+      await _until(
+        tester,
+        find.descendant(of: _key('score_a'), matching: find.text('1')),
+      );
+      await _tap(tester, 'undo_point');
+      await _until(tester, scoreA);
+      await tester.tap(find.byTooltip(AppCopy.back));
+      await tester.pumpAndSettle();
+      await _until(tester, _key('continue_match_1'));
+    },
+  );
+
+  _testApp(
+    'membuka rute langsung dan kembali dari halaman yang tidak tersedia',
+    (tester, container) async {
+      await _until(tester, find.text(AppCopy.homeEmpty));
+      final router = container.read(appRouterProvider);
+
+      router.go('/pemain/99');
+      await _until(tester, find.text(AppCopy.playersError));
+      expect(find.byType(NavigationBar), findsNothing);
+      router.go('/pertandingan/99/skor');
+      await _until(tester, find.text(AppCopy.notFound));
+      expect(find.text(AppCopy.detailLive), findsOneWidget);
+      router.go('/pertandingan/99');
+      await _until(tester, find.text(AppCopy.notFound));
+      expect(find.text(AppCopy.detailTitle), findsOneWidget);
+
+      router.go('/halaman-tidak-ada');
+      await _until(tester, find.text(AppCopy.routeNotFound));
+      await tester.tap(find.text(AppCopy.homeBack));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'nav_history');
+      await _until(tester, find.text(AppCopy.historyEmpty));
+    },
+  );
+
+  _testApp(
+    'menahan ketukan saat game selesai dan membuka hasil dari lanskap',
+    (tester, container) async {
+      final router = container.read(appRouterProvider);
+      router.go('/pertandingan/1/skor');
+      await tester.binding.setSurfaceSize(const Size(844, 390));
+      await _until(tester, _key('score_a'));
+
+      await _tap(tester, 'score_a');
+      await _until(tester, find.text(AppCopy.bannerGame(AppCopy.sideA)));
+      await _tap(tester, 'score_a');
+      await _until(tester, _key('next_game'));
+      await tester.tapAt(const Offset(40, 180));
+      await tester.pumpAndSettle();
+      expect(_key('next_game'), findsOneWidget);
+
+      await _tap(tester, 'overlay_undo_point');
+      await _until(tester, find.text(AppCopy.bannerGame(AppCopy.sideA)));
+      expect(
+        find.descendant(of: _key('score_a'), matching: find.text('1')),
+        findsOneWidget,
+      );
+      await _tap(tester, 'score_a');
+      await _tap(tester, 'next_game');
+      await _tap(tester, 'score_a');
+      await _until(tester, find.text(AppCopy.bannerMatch(AppCopy.sideA)));
+      await _tap(tester, 'score_a');
+      await _tap(tester, 'view_result');
+      await _until(tester, find.text('Ayu menang'));
+      expect(find.text(AppCopy.streak), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(AppCopy.rally),
+        120,
+        maxScrolls: 6,
+      );
+      expect(find.text(AppCopy.rally), findsOneWidget);
+    },
+    engine: const MatchEngine(
+      rules: BadmintonRules(
+        pointsToWin: 2,
+        minLead: 1,
+        maxPoints: 3,
+        gamesToWin: 2,
+      ),
+    ),
+    seedMatch: true,
+  );
+}
+
+Finder _key(String key) => find.byKey(ValueKey(key));
+
+void _testApp(
+  String description,
+  Future<void> Function(WidgetTester, ProviderContainer) run, {
+  MatchEngine engine = const MatchEngine(),
+  bool seedMatch = false,
+}) {
+  testWidgets(description, (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    final database = AppDatabase(
+      factory: databaseFactoryFfiNoIsolate,
+      path: inMemoryDatabasePath,
+    );
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        matchEngineProvider.overrideWithValue(engine),
+      ],
+    );
+    try {
+      if (seedMatch) await _seedMatch(container);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const BadmintonApp(),
+        ),
+      );
+      await run(tester, container);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
+      await database.close();
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+      await tester.binding.setSurfaceSize(null);
+    }
   });
+}
 
-  testWidgets('supports direct routes and recovers from unknown paths', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const ProviderScope(child: BadmintonApp()));
-    await tester.pumpAndSettle();
-    final context = tester.element(find.byType(BadmintonApp));
-    final router = ProviderScope.containerOf(context).read(appRouterProvider);
+Future<void> _seedMatch(ProviderContainer container) async {
+  final players = container.read(playerRepositoryProvider);
+  final now = DateTime(2026, 12, 4);
+  final a = await players.save(Player(name: 'Ayu', createdAt: now));
+  final b = await players.save(Player(name: 'Budi', createdAt: now));
+  await container
+      .read(matchRepositoryProvider)
+      .create(
+        Match(
+          type: MatchType.singles,
+          sideA: [a.id!],
+          sideB: [b.id!],
+          firstServer: Side.a,
+          createdAt: now,
+        ),
+      );
+}
 
-    router.go('/players/1/edit');
-    await tester.pumpAndSettle();
-    expect(find.text('Ubah pemain'), findsOneWidget);
+Future<void> _tap(WidgetTester tester, String key) async {
+  final target = _key(key);
+  await _until(tester, target);
+  await tester.ensureVisible(target);
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+}
 
-    router.go('/match/1/live');
-    await tester.pumpAndSettle();
-    expect(find.text('Papan skor'), findsOneWidget);
+Future<void> _typeIn(WidgetTester tester, String key, String text) async {
+  final field = find.descendant(
+    of: _key(key),
+    matching: find.byType(TextFormField),
+  );
+  await tester.enterText(field, text);
+  await tester.pumpAndSettle();
+}
 
-    router.go('/match/1');
-    await tester.pumpAndSettle();
-    expect(find.text('Detail pertandingan'), findsOneWidget);
-
-    router.go('/halaman-tidak-ada');
-    await tester.pumpAndSettle();
-    expect(find.text('Halaman tidak ditemukan'), findsOneWidget);
-    await tester.tap(find.text('Kembali ke Beranda'));
-    await tester.pumpAndSettle();
-    expect(find.text('Belum ada pertandingan'), findsOneWidget);
-  });
+Future<void> _until(WidgetTester tester, Finder finder) async {
+  for (var frame = 0; frame < 80; frame++) {
+    await tester.pump(const Duration(milliseconds: 20));
+    if (finder.evaluate().isNotEmpty) {
+      await tester.pumpAndSettle();
+      return;
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+  }
+  expect(finder, findsOneWidget);
 }
