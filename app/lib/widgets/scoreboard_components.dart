@@ -15,6 +15,7 @@ class ScoreTapZone extends StatelessWidget {
     required this.serve,
     required this.wide,
     required this.flashed,
+    required this.saving,
     required this.onPoint,
   });
 
@@ -24,6 +25,7 @@ class ScoreTapZone extends StatelessWidget {
   final ServePosition? serve;
   final bool wide;
   final bool flashed;
+  final bool saving;
   final VoidCallback? onPoint;
 
   @override
@@ -78,7 +80,12 @@ class ScoreTapZone extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: flashed ? highlight : colors.wash,
-            border: Border(left: BorderSide(color: colors.accent, width: 4)),
+            border: Border(
+              left: BorderSide(
+                color: saving ? theme.colorScheme.primary : colors.accent,
+                width: 4,
+              ),
+            ),
           ),
           child: Column(
             children: [

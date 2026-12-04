@@ -12,16 +12,17 @@ void goBack(BuildContext context, String fallback) {
   }
 }
 
-void showMessage(BuildContext context, String message) {
+void showMessage(
+  BuildContext context,
+  String message, {
+  Duration duration = const Duration(seconds: 2),
+  EdgeInsets margin = const EdgeInsets.fromLTRB(16, 8, 16, 72),
+}) {
   final messenger = ScaffoldMessenger.of(context);
   messenger
-    ..hideCurrentSnackBar()
+    ..clearSnackBars()
     ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-        margin: const EdgeInsets.fromLTRB(16, 8, 16, 72),
-      ),
+      SnackBar(content: Text(message), duration: duration, margin: margin),
     );
 }
 

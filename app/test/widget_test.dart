@@ -8,7 +8,9 @@ import 'package:skor_bulutangkis/data/app_database.dart';
 import 'package:skor_bulutangkis/main.dart';
 import 'package:skor_bulutangkis/providers/app_providers.dart';
 import 'package:skor_bulutangkis/router/app_router.dart';
+import 'package:skor_bulutangkis/theme/app_theme.dart';
 import 'package:skor_bulutangkis/ui/copy.dart';
+import 'package:skor_bulutangkis/widgets/scoreboard_components.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -193,40 +195,155 @@ void main() {
     seedMatch: true,
   );
 
-  _testApp('ketukan saat SQLite menyimpan dicatat sekali dan berurutan', (
+  _testApp(
+    'skor A lalu B langsung 1–1 dan tetap 1–1 setelah SQLite menyimpan',
+    (tester, container) async {
+      container.read(appRouterProvider).go('/pertandingan/1/skor');
+      await _until(tester, _key('score_a'));
+
+      final context = tester.element(_key('score_a'));
+      final chalk = Theme.of(context).colorScheme.primary;
+      final colors = ScoreColors.of(context);
+      BorderSide border(String side) {
+        final card = tester.widget<AnimatedContainer>(
+          find.descendant(
+            of: _key('score_$side'),
+            matching: find.byType(AnimatedContainer),
+          ),
+        );
+        return ((card.decoration! as BoxDecoration).border! as Border).left;
+      }
+
+      void expectOneAll() {
+        expect(_score('a', '1'), findsOneWidget);
+        expect(_score('b', '1'), findsOneWidget);
+        final court = tester.widget<CourtPair>(
+          find.descendant(
+            of: _key('score_b'),
+            matching: find.byType(CourtPair),
+          ),
+        );
+        expect(court.serve.server, Side.b);
+        expect(court.serve.court, ServiceCourt.kiri);
+        expect(find.text(AppCopy.bannerGameBoth), findsOneWidget);
+      }
+
+      await _withLockedDatabase(container, () async {
+        await tester.tap(_key('score_a'));
+        await tester.pump();
+        expect(_score('a', '1'), findsOneWidget);
+        expect(_score('b', '0'), findsOneWidget);
+        expect(find.text(AppCopy.bannerGame(AppCopy.sideA)), findsOneWidget);
+        expect(border('a'), BorderSide(color: chalk, width: 4));
+        expect(border('b').color, colors.sideB.accent);
+
+        await tester.tap(_key('score_b'));
+        await tester.pump();
+        expectOneAll();
+        expect(border('b'), BorderSide(color: chalk, width: 4));
+        expect(_enabledUndo(), findsNothing);
+
+        await tester.tap(find.byTooltip(AppCopy.back));
+        await tester.pump();
+        expect(find.text(AppCopy.snackSaveBusy), findsOneWidget);
+        expect(
+          tester.widget<SnackBar>(find.byType(SnackBar)).duration,
+          const Duration(seconds: 3),
+        );
+      });
+      await _until(tester, _enabledUndo());
+      expectOneAll();
+      expect(border('a').color, colors.sideA.accent);
+      expect(border('b').color, colors.sideB.accent);
+      final repository = container.read(matchRepositoryProvider);
+      expect((await repository.find(1))?.rallies, ['A', 'B']);
+
+      await _withLockedDatabase(container, () async {
+        await tester.tap(_key('undo_point'));
+        await tester.pump();
+        await tester.tap(_key('score_b'));
+        await tester.pumpAndSettle();
+        expect(find.text(AppCopy.snackPointMissedUndo), findsOneWidget);
+        expectOneAll();
+      });
+      await _until(tester, _score('b', '0'));
+      expect((await repository.find(1))?.rallies, ['A']);
+    },
+    engine: const MatchEngine(
+      rules: BadmintonRules(
+        pointsToWin: 2,
+        minLead: 1,
+        maxPoints: 3,
+        gamesToWin: 2,
+      ),
+    ),
+    seedMatch: true,
+  );
+
+  _testApp('skor SQLite menggantikan proyeksi saat hasilnya berbeda', (
     tester,
     container,
   ) async {
-    final router = container.read(appRouterProvider);
-    router.go('/pertandingan/1/skor');
+    container.read(appRouterProvider).go('/pertandingan/1/skor');
     await _until(tester, _key('score_a'));
 
+    final repository = container.read(matchRepositoryProvider);
+    final match = (await repository.find(1))!;
+    await _withLockedDatabase(
+      container,
+      () async {
+        await tester.tap(_key('score_a'));
+        await tester.pump();
+        expect(_score('a', '1'), findsOneWidget);
+        expect(_score('b', '0'), findsOneWidget);
+      },
+      beforeRelease: (transaction) async {
+        await transaction.update(
+          AppDatabase.matchesTable,
+          {
+            'rallies': match.copyWith(rallies: ['B']).toMap()['rallies'],
+          },
+          where: 'id = ?',
+          whereArgs: [match.id],
+        );
+      },
+    );
+    await _until(tester, _enabledUndo());
+    expect(_score('a', '1'), findsOneWidget);
+    expect(_score('b', '1'), findsOneWidget);
+    expect((await repository.find(1))?.rallies, ['B', 'A']);
+  }, seedMatch: true);
+
+  _testApp('gagal menyimpan menghapus poin yang belum tersimpan dari layar', (
+    tester,
+    container,
+  ) async {
+    container.read(appRouterProvider).go('/pertandingan/1/skor');
+    await _until(tester, _key('score_a'));
+
+    final database = await container.read(appDatabaseProvider).database;
+    await database.execute("""
+      CREATE TRIGGER reject_rally_b BEFORE UPDATE OF rallies
+      ON ${AppDatabase.matchesTable} WHEN instr(NEW.rallies, 'B') > 0
+      BEGIN
+        SELECT RAISE(ABORT, 'test write error');
+      END
+    """);
     await _withLockedDatabase(container, () async {
       await tester.tap(_key('score_a'));
       await tester.pump();
       await tester.tap(_key('score_b'));
-      await tester.tap(_key('score_a'));
       await tester.pump();
-
-      expect(_score('a', '0'), findsOneWidget);
-      expect(_score('b', '0'), findsOneWidget);
-      expect(
-        tester.widget<OutlinedButton>(_key('undo_point')).onPressed,
-        isNull,
-      );
-      await tester.tap(find.byTooltip(AppCopy.back));
-      await tester.pump();
-      expect(find.textContaining('Skor sedang disimpan.'), findsOneWidget);
+      expect(_score('a', '1'), findsOneWidget);
+      expect(_score('b', '1'), findsOneWidget);
+      expect(_enabledUndo(), findsNothing);
     });
-    await _until(tester, _score('a', '2'));
-    expect(_score('b', '1'), findsOneWidget);
-
+    await _until(tester, find.text(AppCopy.scoreError));
+    expect(_score('a', '1'), findsOneWidget);
+    expect(_score('b', '0'), findsOneWidget);
+    expect(_enabledUndo(), findsOneWidget);
     final repository = container.read(matchRepositoryProvider);
-    expect((await repository.find(1))?.rallies, ['A', 'B', 'A']);
-
-    await _tap(tester, 'undo_point');
-    await _until(tester, _score('a', '1'));
-    expect((await repository.find(1))?.rallies, ['A', 'B']);
+    expect((await repository.find(1))?.rallies, ['A']);
   }, seedMatch: true);
 }
 
@@ -235,6 +352,13 @@ Finder _key(String key) => find.byKey(ValueKey(key));
 Finder _score(String side, String points) =>
     find.descendant(of: _key('score_$side'), matching: find.text(points));
 
+Finder _enabledUndo() => find.byWidgetPredicate(
+  (widget) =>
+      widget is OutlinedButton &&
+      widget.key == const ValueKey('undo_point') &&
+      widget.onPressed != null,
+);
+
 Future<void> _tapAcrossBoundary(
   WidgetTester tester,
   ProviderContainer container,
@@ -242,22 +366,25 @@ Future<void> _tapAcrossBoundary(
   return _withLockedDatabase(container, () async {
     await tester.tap(_key('score_a'));
     await tester.pump();
+    expect(_score('a', '2'), findsOneWidget);
     await tester.tap(_key('score_b'));
     await tester.pump();
-    expect(find.textContaining('Poin tidak dicatat.'), findsOneWidget);
+    expect(find.text(AppCopy.snackPointMissed), findsOneWidget);
   });
 }
 
 Future<void> _withLockedDatabase(
   ProviderContainer container,
-  Future<void> Function() run,
-) async {
+  Future<void> Function() run, {
+  Future<void> Function(Transaction)? beforeRelease,
+}) async {
   final database = await container.read(appDatabaseProvider).database;
   final locked = Completer<void>();
   final release = Completer<void>();
-  final transaction = database.transaction((_) async {
+  final transaction = database.transaction((txn) async {
     locked.complete();
     await release.future;
+    await beforeRelease?.call(txn);
   });
   try {
     await Future.any<void>([locked.future, transaction]);

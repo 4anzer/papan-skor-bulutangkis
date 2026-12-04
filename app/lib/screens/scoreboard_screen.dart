@@ -66,13 +66,10 @@ class _Scoreboard extends ConsumerStatefulWidget {
 }
 
 class _ScoreboardState extends ConsumerState<_Scoreboard> {
-  static const _savingScore = 'Skor sedang disimpan. Tunggu sebentar.';
-  static const _pointRejected =
-      'Poin tidak dicatat. Tunggu hasil poin sebelumnya.';
-
   late Match _match = widget.match;
   final _pendingPoints = Queue<Side>();
   Match? _projectedMatch;
+  Side? _savingPoint;
   GameScore? _closedGame;
   Side? _flashed;
   bool _undoing = false;
@@ -96,7 +93,7 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
 
   void _queuePoint(Side winner) {
     if (_undoing) {
-      showMessage(context, 'Poin tidak dicatat. Tunggu pembatalan selesai.');
+      _showScoreMessage(AppCopy.snackPointMissedUndo);
       return;
     }
     final engine = ref.read(matchEngineProvider);
@@ -106,22 +103,43 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
         !projectedState.canAddRally ||
         projectedState.lastGame.number !=
             engine.stateOf(_match).lastGame.number) {
-      showMessage(context, _pointRejected);
+      _showScoreMessage(AppCopy.snackPointMissed);
       return;
     }
 
     final startSaving = !_busy;
-    // Tampilan memakai skor tersimpan. Proyeksi mencegah antrean melewati batas game.
+    final animate = !MediaQuery.disableAnimationsOf(context);
     setState(() {
       _projectedMatch = engine.addRally(projected, winner);
       _pendingPoints.addLast(winner);
+      _flashed = animate ? winner : null;
     });
+    _flashTimer?.cancel();
+    if (animate) {
+      _flashTimer = Timer(const Duration(milliseconds: 120), () {
+        if (mounted) setState(() => _flashed = null);
+      });
+    }
     if (startSaving) unawaited(_saveChanges());
+  }
+
+  void _showScoreMessage(
+    String message, {
+    Duration duration = const Duration(seconds: 3),
+  }) {
+    final landscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    showMessage(
+      context,
+      message,
+      duration: duration,
+      margin: EdgeInsets.fromLTRB(16, 8, 16, landscape ? 8 : 72),
+    );
   }
 
   void _undoPoint() {
     if (_busy) {
-      showMessage(context, _savingScore);
+      _showScoreMessage(AppCopy.snackSaveBusy);
       return;
     }
     if (!ref.read(matchEngineProvider).stateOf(_match).canUndo) return;
@@ -131,7 +149,7 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
 
   void _continueFromOverlay() {
     if (_busy) {
-      showMessage(context, _savingScore);
+      _showScoreMessage(AppCopy.snackSaveBusy);
       return;
     }
     if (ref.read(matchEngineProvider).stateOf(_match).isFinished) {
@@ -148,21 +166,29 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
     try {
       if (undo) await _persistChange(null);
       while (mounted && _pendingPoints.isNotEmpty) {
-        await _persistChange(_pendingPoints.removeFirst());
+        final winner = _pendingPoints.removeFirst();
+        _savingPoint = winner;
+        await _persistChange(winner);
         if (mounted &&
             _pendingPoints.isNotEmpty &&
             (_closedGame != null || _match.isFinished)) {
           _pendingPoints.clear();
-          showMessage(context, _pointRejected);
+          _showScoreMessage(AppCopy.snackPointMissed);
         }
       }
     } catch (_) {
       _pendingPoints.clear();
-      if (mounted) showMessage(context, AppCopy.scoreError);
+      if (mounted) {
+        _showScoreMessage(
+          AppCopy.scoreError,
+          duration: const Duration(seconds: 2),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() {
           _projectedMatch = null;
+          _savingPoint = null;
           _undoing = false;
         });
       }
@@ -183,18 +209,10 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
         winner != null &&
         !after.isFinished &&
         before.lastGame.number != after.lastGame.number;
-    final animate = !MediaQuery.disableAnimationsOf(context);
     setState(() {
       _match = saved;
       _closedGame = gameEnded ? after.games[after.games.length - 2] : null;
-      _flashed = animate ? winner : null;
     });
-    _flashTimer?.cancel();
-    if (_flashed != null) {
-      _flashTimer = Timer(const Duration(milliseconds: 120), () {
-        if (mounted) setState(() => _flashed = null);
-      });
-    }
     if (winner == null) {
       unawaited(HapticFeedback.selectionClick());
     } else if (after.isFinished) {
@@ -209,8 +227,15 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(matchEngineProvider).stateOf(_match);
-    final hasOverlay = _closedGame != null || state.isFinished;
+    final engine = ref.watch(matchEngineProvider);
+    final savedState = engine.stateOf(_match);
+    final projected = _projectedMatch;
+    final hasOverlay = _closedGame != null || savedState.isFinished;
+    final state = projected == null || hasOverlay
+        ? savedState
+        : engine.stateOf(projected);
+    // Tahan skor game yang baru ditutup sampai poin penentunya tersimpan.
+    final game = _closedGame ?? state.games[savedState.lastGame.index];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: Theme.of(context).brightness == Brightness.dark
           ? SystemUiOverlayStyle.light
@@ -218,7 +243,7 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
       child: PopScope(
         canPop: !hasOverlay && !_busy,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && _busy) showMessage(context, _savingScore);
+          if (!didPop && _busy) _showScoreMessage(AppCopy.snackSaveBusy);
         },
         child: Scaffold(
           body: SafeArea(
@@ -232,12 +257,14 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
                   children: [
                     ExcludeSemantics(
                       excluding: hasOverlay,
-                      child: wide ? _landscape(state) : _portrait(state),
+                      child: wide
+                          ? _landscape(state, game)
+                          : _portrait(state, game),
                     ),
                     if (hasOverlay)
                       ScoreOverlay(
                         match: _match,
-                        state: state,
+                        state: savedState,
                         closedGame: _closedGame,
                         undo: _busy ? null : _undoPoint,
                         next: _busy ? null : _continueFromOverlay,
@@ -252,33 +279,35 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
     );
   }
 
-  Widget _portrait(MatchState state) {
+  Widget _portrait(MatchState state, GameScore game) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _toolbar(state, showStanding: true),
-        if (state.games.any((game) => game.isFinished)) _playedGames(state),
-        if (state.banner case final banner?) PointBannerView(banner),
-        Expanded(child: _zone(state, Side.a, wide: false)),
+        _toolbar(state, game, showStanding: true),
+        if (game.index > 0) _playedGames(state.games.take(game.index)),
+        if (state.banner case final banner? when !game.isFinished)
+          PointBannerView(banner),
+        Expanded(child: _zone(state, game, Side.a, wide: false)),
         SizedBox(height: 72, child: Center(child: _undoButton(state))),
-        Expanded(child: _zone(state, Side.b, wide: false)),
+        Expanded(child: _zone(state, game, Side.b, wide: false)),
       ],
     );
   }
 
-  Widget _landscape(MatchState state) {
-    final serve = state.serve;
+  Widget _landscape(MatchState state, GameScore game) {
+    final serve = game.isFinished ? null : state.serve;
     final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _toolbar(state, showStanding: false),
-        if (state.banner case final banner?) PointBannerView(banner),
+        _toolbar(state, game, showStanding: false),
+        if (state.banner case final banner? when !game.isFinished)
+          PointBannerView(banner),
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _zone(state, Side.a, wide: true)),
+              Expanded(child: _zone(state, game, Side.a, wide: true)),
               SizedBox(
                 width: 132,
                 child: Center(
@@ -295,8 +324,8 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
                           size: 34,
                         ),
                         const SizedBox(height: 8),
-                        if (state.games.any((game) => game.isFinished))
-                          _playedGames(state),
+                        if (game.index > 0)
+                          _playedGames(state.games.take(game.index)),
                         if (serve != null) ...[
                           ServerLine(match: _match, serve: serve),
                           const SizedBox(height: 8),
@@ -311,7 +340,7 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
                   ),
                 ),
               ),
-              Expanded(child: _zone(state, Side.b, wide: true)),
+              Expanded(child: _zone(state, game, Side.b, wide: true)),
             ],
           ),
         ),
@@ -319,7 +348,11 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
     );
   }
 
-  Widget _toolbar(MatchState state, {required bool showStanding}) {
+  Widget _toolbar(
+    MatchState state,
+    GameScore game, {
+    required bool showStanding,
+  }) {
     return SizedBox(
       height: 56,
       child: Row(
@@ -327,7 +360,7 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
           AppBackButton(
             onPressed: () {
               if (_busy) {
-                showMessage(context, _savingScore);
+                _showScoreMessage(AppCopy.snackSaveBusy);
               } else {
                 goBack(context, AppRoutes.home);
               }
@@ -335,7 +368,7 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
           ),
           Expanded(
             child: Text(
-              '${_match.type.label} $middleDot ${AppCopy.gameN(state.lastGame.number)}',
+              '${_match.type.label} $middleDot ${AppCopy.gameN(game.number)}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
@@ -353,8 +386,7 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
     );
   }
 
-  Widget _playedGames(MatchState state) {
-    final games = state.games.where((game) => game.isFinished);
+  Widget _playedGames(Iterable<GameScore> games) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       child: Text(
@@ -370,15 +402,22 @@ class _ScoreboardState extends ConsumerState<_Scoreboard> {
     );
   }
 
-  Widget _zone(MatchState state, Side side, {required bool wide}) {
+  Widget _zone(
+    MatchState state,
+    GameScore game,
+    Side side, {
+    required bool wide,
+  }) {
+    final serve = game.isFinished ? null : state.serve;
     return ScoreTapZone(
       side: side,
       match: _match,
-      score: state.lastGame.scoreOf(side),
-      serve: state.serve?.server == side ? state.serve : null,
+      score: game.scoreOf(side),
+      serve: serve?.server == side ? serve : null,
       wide: wide,
       flashed: side == _flashed,
-      onPoint: _closedGame != null || !state.canAddRally
+      saving: side == _savingPoint || _pendingPoints.contains(side),
+      onPoint: _closedGame != null || _match.isFinished
           ? null
           : () => _queuePoint(side),
     );

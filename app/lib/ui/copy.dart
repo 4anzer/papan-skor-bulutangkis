@@ -142,5 +142,10 @@ abstract final class AppCopy {
   static const saveError = 'Data tidak bisa disimpan.';
   static const deleteError = 'Data tidak bisa dihapus.';
   static const scoreError = 'Skor tidak bisa disimpan.';
+  static const snackSaveBusy = 'Skor masih disimpan. Coba lagi sebentar.';
+  static const snackPointMissed =
+      'Poin tidak masuk. Kalau sah, tekan lagi setelah hasil tadi tampil.';
+  static const snackPointMissedUndo =
+      'Poin tidak masuk. Tekan lagi setelah batal selesai.';
   static const missingPlayer = 'Pemain tidak tersedia';
 }
