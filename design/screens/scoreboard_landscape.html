@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skor Kok — Papan skor lanskap</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  .topbar { height: 44px; }
+  .top-title { font-size: 14px; font-weight: 700; }
+  .banner {
+    min-height: 28px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: var(--side-a-banner);
+    color: var(--side-a);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 120px 1fr;
+  }
+  .zone {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 16px 10px;
+  }
+  .zone-a { background: var(--side-a-wash); box-shadow: inset 4px 0 0 var(--side-a); }
+  .zone-b { background: var(--side-b-wash); box-shadow: inset -4px 0 0 var(--side-b); align-items: flex-end; text-align: right; }
+  .who {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .big { font-size: 128px; margin: auto 0; }
+  .mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 8px 10px;
+    background: var(--bg);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+  .games { font-size: 32px; display: flex; gap: 4px; align-items: baseline; }
+  .dash { color: var(--text-dim); font-size: 16px; font-weight: 600; }
+  .prev { font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: center; }
+  .serve { text-align: center; font-size: 11px; font-weight: 600; line-height: 1.3; }
+  .shuttle { color: var(--side-a); }
+  .courts { display: flex; gap: 4px; }
+  .box {
+    min-width: 46px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .box.on { background: var(--side-a); border-color: var(--side-a); color: var(--side-a-ink); }
+  .undo {
+    height: 44px;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 13px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<!-- layar: scoreboard. bingkai 844x390. keadaan: lanskap, sama dengan potret -->
+<div class="phone land">
+  <header class="topbar">
+    <button class="icon-btn" type="button" aria-label="Kembali">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <div class="top-title">Ganda · Game 2</div>
+  </header>
+  <div class="banner">Poin penentu pertandingan · Sisi A</div>
+  <div class="split">
+    <section class="zone zone-a">
+      <div class="kicker">Sisi A</div>
+      <div class="who">Made Arya · Putu Agus</div>
+      <div class="score big sa">20</div>
+    </section>
+    <div class="mid">
+      <div class="score games" aria-label="Kedudukan game 1 lawan 0">
+        <span class="sa">1</span><span class="dash">–</span><span class="sb">0</span>
+      </div>
+      <div class="prev">Game 1<br>21–16</div>
+      <div class="serve">
+        <svg class="shuttle" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M12 2.5v8"/>
+            <path d="M12 3.5 8.5 11"/>
+            <path d="M12 3.5 15.5 11"/>
+          </g>
+          <ellipse cx="12" cy="16.2" rx="2.6" ry="3.3" fill="currentColor"/>
+        </svg>
+        <div>Servis</div>
+        <div>Made Arya</div>
+        <div class="muted">Terima · Dwi</div>
+      </div>
+      <div class="courts" aria-hidden="true">
+        <span class="box on">Kanan</span>
+        <span class="box">Kiri</span>
+      </div>
+      <button class="undo" type="button">Batal poin</button>
+    </div>
+    <section class="zone zone-b">
+      <div class="kicker">Sisi B</div>
+      <div class="who">Ketut Dwi · Yoga</div>
+      <div class="score big sb">19</div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

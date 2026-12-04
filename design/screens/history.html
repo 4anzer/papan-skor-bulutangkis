@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skor Kok — Riwayat</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  .chips { margin-bottom: 14px; }
+  .hcard {
+    display: flex;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .accent { width: 3px; flex: none; }
+  .accent.a { background: var(--side-a); }
+  .accent.b { background: var(--side-b); }
+  .accent.live { background: var(--live); }
+  .hbody { flex: 1; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .hmeta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-dim); }
+  .liveword { color: var(--live); letter-spacing: 0.06em; text-transform: uppercase; }
+  .person { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .hscore { font-size: 20px; color: var(--text); }
+  .win { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<!-- layar: history. bingkai 390x844. keadaan: semua, termasuk berlangsung -->
+<div class="phone">
+  <header class="topbar"><h1>Riwayat</h1></header>
+  <div class="scroll">
+    <div class="chips" role="group" aria-label="Filter">
+      <button class="chip on" type="button" aria-pressed="true">Semua</button>
+      <button class="chip" type="button">Tunggal</button>
+      <button class="chip" type="button">Ganda</button>
+    </div>
+
+    <article class="hcard">
+      <div class="accent live"></div>
+      <div class="hbody">
+        <div class="hmeta"><span>Ganda · 4 Des</span><span class="liveword">Berlangsung</span></div>
+        <div class="person"><i class="mark mark-a"></i> Arya / Agus</div>
+        <div class="person"><i class="mark mark-b"></i> Dwi / Yoga</div>
+        <div class="score hscore">20–19</div>
+        <div class="win">Game 2 · kedudukan 1–0</div>
+      </div>
+    </article>
+
+    <article class="hcard">
+      <div class="accent a"></div>
+      <div class="hbody">
+        <div class="hmeta"><span>Tunggal · 2 Des</span><span>41 mnt</span></div>
+        <div class="person"><i class="mark mark-a"></i> Made Arya</div>
+        <div class="person"><i class="mark mark-b"></i> Ketut Dwi</div>
+        <div class="score hscore">21–19 · 18–21 · 21–15</div>
+        <div class="win">Made Arya menang</div>
+      </div>
+    </article>
+
+    <article class="hcard">
+      <div class="accent b"></div>
+      <div class="hbody">
+        <div class="hmeta"><span>Ganda · 28 Nov</span><span>47 mnt</span></div>
+        <div class="person"><i class="mark mark-a"></i> Arya / Agus</div>
+        <div class="person"><i class="mark mark-b"></i> Dwi / Yoga</div>
+        <div class="score hscore">21–18 · 19–21 · 15–21</div>
+        <div class="win">Sisi B menang</div>
+      </div>
+    </article>
+  </div>
+  <nav class="nav" aria-label="Utama">
+    <a href="home.html">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+      Beranda
+    </a>
+    <a href="players.html">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.8-3.2 3-4.8 6.5-4.8s5.7 1.6 6.5 4.8" stroke-linecap="round"/></svg>
+      Pemain
+    </a>
+    <a class="on" href="history.html" aria-current="page">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Riwayat
+    </a>
+  </nav>
+</div>
+</body>
+</html>

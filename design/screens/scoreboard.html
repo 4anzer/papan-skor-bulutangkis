@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skor Kok — Papan skor</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  .top-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .top-sub { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .games {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-right: 8px;
+    font-size: 28px;
+  }
+  .dash { color: var(--text-dim); font-weight: 600; font-size: 16px; }
+  .prev {
+    height: 28px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .banner {
+    min-height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 8px 12px;
+    background: var(--side-a-banner);
+    color: var(--side-a);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .zone {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+  }
+  .zone-a { background: var(--side-a-wash); box-shadow: inset 0 4px 0 var(--side-a); }
+  .zone-b { background: var(--side-b-wash); box-shadow: inset 0 -4px 0 var(--side-b); }
+  .who {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .serve { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .serve .txt { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.35; }
+  .serve .txt div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shuttle { color: var(--side-a); flex: none; }
+  .courts { display: flex; gap: 6px; flex: none; }
+  .box {
+    min-width: 52px;
+    height: 28px;
+    padding: 0 8px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .box.on { background: var(--side-a); border-color: var(--side-a); color: var(--side-a-ink); }
+  .big { font-size: 112px; }
+  .zone-a .big { margin-top: auto; }
+  .zone-b .big { margin-bottom: auto; }
+  .zone-foot { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .gutter {
+    height: 72px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+  }
+  .undo {
+    height: 48px;
+    min-width: 160px;
+    padding: 0 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 16px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<!-- layar: scoreboard. bingkai 390x844. keadaan: potret, poin penentu pertandingan, servis A kotak kanan -->
+<div class="phone">
+  <header class="topbar">
+    <button class="icon-btn" type="button" aria-label="Kembali">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <div class="grow">
+      <div class="top-title">Ganda</div>
+      <div class="top-sub">Game 2</div>
+    </div>
+    <div class="score games" aria-label="Kedudukan game 1 lawan 0">
+      <span class="sa">1</span><span class="dash">–</span><span class="sb">0</span>
+    </div>
+  </header>
+  <div class="prev">Game 1 · 21–16</div>
+  <div class="banner">Poin penentu pertandingan · Sisi A</div>
+
+  <section class="zone zone-a" aria-label="Sisi A, Made Arya Putra dan Putu Agus Wirawan, skor 20. Ketuk untuk tambah poin. Servis Made Arya Putra dari kotak kanan. Penerima Ketut Dwi Santika.">
+    <div class="kicker">Sisi A</div>
+    <div class="who">Made Arya Putra · Putu Agus Wirawan</div>
+    <div class="serve">
+      <svg class="shuttle" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M12 2.5v8"/>
+          <path d="M12 3.5 8.5 11"/>
+          <path d="M12 3.5 15.5 11"/>
+          <path d="M12 4.5 7 10"/>
+          <path d="M12 4.5 17 10"/>
+        </g>
+        <ellipse cx="12" cy="16.2" rx="2.6" ry="3.3" fill="currentColor"/>
+      </svg>
+      <div class="txt">
+        <div>Servis · Made Arya Putra</div>
+        <div class="muted">Terima · Ketut Dwi Santika</div>
+      </div>
+      <div class="courts" aria-hidden="true">
+        <span class="box on">Kanan</span>
+        <span class="box">Kiri</span>
+      </div>
+    </div>
+    <div class="score big sa">20</div>
+  </section>
+
+  <div class="gutter">
+    <button class="undo" type="button">Batal poin</button>
+  </div>
+
+  <section class="zone zone-b" aria-label="Sisi B, Ketut Dwi Santika dan Komang Yoga Pratama, skor 19. Ketuk untuk tambah poin.">
+    <div class="score big sb">19</div>
+    <div class="zone-foot">
+      <div class="who">Ketut Dwi Santika · Komang Yoga Pratama</div>
+      <div class="kicker">Sisi B</div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

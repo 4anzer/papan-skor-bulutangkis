@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skor Kok — Pertandingan baru</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  .block { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  .sidehead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .slot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 64px;
+    margin-bottom: 8px;
+    padding: 8px 8px 8px 12px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  button.slot { color: var(--text-dim); font-size: 16px; font-weight: 600; }
+  .sname { font-size: 15px; font-weight: 600; }
+  .help { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--text-dim); }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .opt.on { background: var(--surface-2); border-color: var(--chalk); }
+  .opt[disabled] { color: var(--text-dim); }
+  .gap { height: 8px; }
+</style>
+</head>
+<body>
+<!-- layar: match_setup. bingkai 390x844. keadaan: ganda, sisi A lengkap, servis A -->
+<div class="phone">
+  <header class="topbar">
+    <button class="icon-btn" type="button" aria-label="Kembali">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <h1>Pertandingan baru</h1>
+  </header>
+  <div class="scroll">
+    <div class="block">Jenis</div>
+    <div class="seg" role="group" aria-label="Jenis">
+      <button type="button">Tunggal</button>
+      <button class="on" type="button" aria-pressed="true">Ganda</button>
+    </div>
+
+    <h2 class="sidehead"><i class="mark mark-a"></i> Sisi A</h2>
+    <div class="slot">
+      <div class="grow">
+        <div class="kicker">Kotak kanan</div>
+        <div class="sname">Made Arya Putra</div>
+        <div class="dim">PB Purna</div>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Lepas Made Arya Putra">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      </button>
+    </div>
+    <div class="slot">
+      <div class="grow">
+        <div class="kicker">Kotak kiri</div>
+        <div class="sname">Putu Agus Wirawan</div>
+        <div class="dim">PB Tabanan</div>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Lepas Putu Agus Wirawan">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      </button>
+    </div>
+
+    <h2 class="sidehead"><i class="mark mark-b"></i> Sisi B</h2>
+    <button class="slot" type="button">
+      <span class="grow">Kotak kanan · Pilih pemain</span>
+    </button>
+    <button class="slot" type="button">
+      <span class="grow">Kotak kiri · Pilih pemain</span>
+    </button>
+    <p class="help">Pada awal tiap game, pemain di kotak kanan berdiri di kanan.</p>
+
+    <div class="block" style="margin-top:16px">Servis pertama</div>
+    <button class="opt on" type="button" aria-pressed="true">
+      <i class="mark mark-a"></i>
+      <span>Made Arya dan Putu Agus servis duluan</span>
+    </button>
+    <button class="opt" type="button" disabled>
+      <i class="mark mark-b"></i>
+      <span>Sisi B servis duluan</span>
+    </button>
+    <p class="help">Pemenang rally melakukan servis berikutnya.</p>
+
+    <div class="gap"></div>
+    <label class="field">
+      <span class="label">Turnamen</span>
+      <input placeholder="Nama turnamen, kalau ada">
+    </label>
+    <label class="field">
+      <span class="label">Catatan</span>
+      <textarea placeholder="Catatan wasit, kalau ada"></textarea>
+    </label>
+  </div>
+  <div class="sticky">
+    <button class="btn btn-primary" type="button">Mulai pertandingan</button>
+  </div>
+</div>
+</body>
+</html>

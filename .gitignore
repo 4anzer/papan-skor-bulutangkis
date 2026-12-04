@@ -1,0 +1,6 @@
+core_sandbox/.dart_tool/
+core_sandbox/pubspec.lock
+*.jks
+*.keystore
+app/android/key.properties
+.builder/

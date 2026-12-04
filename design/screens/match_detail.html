@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skor Kok — Hasil</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  .winner { margin-bottom: 16px; }
+  .wtitle { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; }
+  .sub { margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--text-muted); }
+  .game {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 8px 0; border-bottom: 1px solid var(--line);
+  }
+  .game .score { font-size: 28px; }
+  .sep { color: var(--text-dim); font-family: var(--font-ui); font-size: 16px; font-weight: 600; }
+  .part { margin: 18px 0 8px; }
+  .pair { display: flex; gap: 16px; margin-bottom: 8px; }
+  .pair div { display: flex; align-items: baseline; gap: 8px; font-weight: 600; }
+  .pair .score { font-size: 28px; }
+  .lines { font-size: 13px; font-weight: 600; color: var(--text-muted); line-height: 1.6; }
+  .glabel { margin: 10px 0 6px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+  .strip { display: flex; flex-wrap: wrap; gap: 2px; }
+  .strip i { width: 6px; height: 16px; border-radius: 1px; display: block; }
+  .strip i.a { background: var(--side-a); }
+  .strip i.b { background: var(--side-b); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<!-- layar: match_detail. bingkai 390x844. keadaan: tunggal selesai, tiga game -->
+<div class="phone">
+  <header class="topbar">
+    <button class="icon-btn" type="button" aria-label="Kembali">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <h1>Hasil</h1>
+  </header>
+  <div class="scroll">
+    <div class="winner">
+      <div class="wtitle"><i class="mark mark-a"></i> Made Arya menang</div>
+      <p class="sub">Tunggal · 2 Des 2026 · 41 mnt</p>
+    </div>
+
+    <div class="game"><span>Game 1</span><span class="score"><span class="sa">21</span><span class="sep"> – </span><span class="sb">19</span></span></div>
+    <div class="game"><span>Game 2</span><span class="score"><span class="sa">18</span><span class="sep"> – </span><span class="sb">21</span></span></div>
+    <div class="game"><span>Game 3</span><span class="score"><span class="sa">21</span><span class="sep"> – </span><span class="sb">15</span></span></div>
+
+    <h2 class="kicker part">Beruntun terpanjang</h2>
+    <div class="pair">
+      <div><i class="mark mark-a"></i> Sisi A <span class="score sa">7</span></div>
+      <div><i class="mark mark-b"></i> Sisi B <span class="score sb">6</span></div>
+    </div>
+    <p class="lines">Game 1 · A 5 · B 4<br>Game 2 · A 3 · B 6<br>Game 3 · A 7 · B 2</p>
+
+    <h2 class="kicker part">Jalannya poin</h2>
+    <p class="glabel">Game 1 · 21–19</p>
+    <div class="strip" aria-hidden="true"><i class="b"></i><i class="a"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="a"></i></div>
+    <p class="sr">Game 1, 21 lawan 19, 40 reli.</p>
+    <p class="glabel">Game 2 · 18–21</p>
+    <div class="strip" aria-hidden="true"><i class="b"></i><i class="a"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="a"></i><i class="b"></i></div>
+    <p class="sr">Game 2, 18 lawan 21, 39 reli.</p>
+    <p class="glabel">Game 3 · 21–15</p>
+    <div class="strip" aria-hidden="true"><i class="b"></i><i class="a"></i><i class="b"></i><i class="b"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="b"></i><i class="a"></i><i class="a"></i></div>
+    <p class="sr">Game 3, 21 lawan 15, 36 reli.</p>
+
+    <label class="field" style="margin-top:18px">
+      <span class="label">Turnamen</span>
+      <input value="Piala Purna">
+    </label>
+    <label class="field">
+      <span class="label">Catatan</span>
+      <textarea>Arya sempat tertinggal di game 2.</textarea>
+    </label>
+    <button class="btn btn-primary" type="button">Simpan catatan</button>
+    <button class="btn-text" type="button">Hapus pertandingan</button>
+  </div>
+</div>
+</body>
+</html>
