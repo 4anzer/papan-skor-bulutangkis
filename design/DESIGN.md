@@ -660,7 +660,7 @@ Pemisah skor di UI adalah tanda pisah en `–` (U+2013), bukan tanda hubung.
 | Widget | Catatan |
 | --- | --- |
 | ScoreTapZone | Satu tombol per sisi. Tanpa tombol lain di dalamnya |
-| ServerLine | Teks servis dan terima. Bukan tombol. Ikon kok SVG, bukan emoji |
+| ServerLine | Teks servis dan terima. Bukan tombol. Ikon kok SVG warna kapur, bukan emoji dan bukan warna sisi |
 | CourtPair | Kanan dan Kiri. Yang aktif terisi warna sisi |
 | PointBanner | Lima varian di bagian scoreboard. Tanpa animasi berulang |
 | ScoreOverlay | Dipakai game selesai dan pertandingan selesai |

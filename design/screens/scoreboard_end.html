@@ -43,7 +43,9 @@
   }
   .sheet h2 { margin-top: 4px; font-size: 22px; font-weight: 700; }
   .sheet .who { color: var(--text-muted); }
-  .final { margin: 8px 0 12px; font-size: 28px; color: var(--text); }
+  .final { margin: 8px 0 12px; font-size: 28px; }
+  .sep, .dot { color: var(--text-muted); font-family: var(--font-ui); font-size: 16px; font-weight: 600; }
+  .dot { margin: 0 8px; }
   .sheet .btn + .btn { margin-top: 8px; }
 </style>
 </head>
@@ -81,7 +83,7 @@
       <div class="kicker" id="selesai">Pertandingan selesai</div>
       <h2>Sisi A menang</h2>
       <div class="who">Made Arya · Putu Agus</div>
-      <div class="score final"><span class="sa">21–16</span> · <span class="sb">21–19</span></div>
+      <div class="score final"><span class="sa">21</span><span class="sep">–</span><span class="sb">16</span><span class="dot"> · </span><span class="sa">21</span><span class="sep">–</span><span class="sb">19</span></div>
       <button class="btn btn-primary" type="button">Lihat hasil</button>
       <button class="btn btn-ghost" type="button">Batal poin</button>
     </div>
