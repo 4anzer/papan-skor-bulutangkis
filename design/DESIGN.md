@@ -217,7 +217,7 @@ Nav: `NavigationBar` boleh, indikator bawaan dibuat transparan, diganti garis 16
 
 Dialog: radius 16, latar `surface-3`.
 
-Snack: mengambang, 2 detik, teks singkat dari tabel microcopy.
+Snack: mengambang, 2 detik, teks singkat dari tabel microcopy. Snack penolakan di papan skor (`snackSaveBusy`, `snackPointMissed`, `snackPointMissedUndo`) 3 detik, karena ada kalimat kedua. Snack baru menggantikan yang masih tampil.
 
 Teks UI lewat `textTheme` dengan keluarga Manrope pada `headlineMedium` 20/700, `titleMedium` 16/600, `bodyLarge` 16/500, `bodyMedium` 14/500, `bodySmall` 13/600, `labelLarge` 16/600, `labelMedium` 12/600.
 
@@ -456,6 +456,16 @@ Haptik:
 
 Bidang yang diketuk memutih sedikit 120ms (wash lebih terang), lalu kembali. Tanpa pantulan. Jika animasi sistem mati, cukup ganti warna 80ms atau lewati.
 
+Angka langsung berubah saat ketukan, sebelum simpan selesai. Angka tetap warna penuh. Jangan redupkan, jangan spinner, jangan tulisan di angka. Kedip 120ms sudah cukup sebagai tanda ketukan. Kalau simpan masih berjalan, garis tepi 4px sisi itu boleh menjadi kapur sampai simpan selesai, lalu kembali ke warna sisi. Tanpa kedip berulang.
+
+Snack hanya bila tindakan ditolak, bukan tiap poin yang masuk.
+
+- Undo atau kembali saat simpan masih jalan: `snackSaveBusy`. Tindakan itu belum jalan. Wasit mengulang sendiri.
+- Poin ditekan saat hasil poin tadi belum pasti: `snackPointMissed`. Poin ini tidak masuk, bukan mengantri. Wasit menekan lagi hanya kalau poin itu sah, setelah hasil tadi tampil.
+- Poin ditekan saat batal poin masih jalan: `snackPointMissedUndo`. Sama, poin tidak masuk. Wasit menekan lagi setelah batal selesai.
+
+Dua snack poin sengaja terpisah. Kalimat pertama sama, supaya jelas poinnya tidak masuk. Kalimat kedua beda, supaya wasit tahu ia menunggu hasil gim atau menunggu batal.
+
 Urutan pembaca layar potret: Kembali, jenis dan nomor game, kedudukan, skor game lalu, banner, zona A, Batal poin, zona B. Satu label per zona, teks visual di dalamnya tidak dibaca dua kali.
 
 - Zona: "Sisi A, Made Arya dan Putu Agus, skor 20. Ketuk untuk tambah poin."
@@ -622,6 +632,9 @@ Satu berkas konstanta, misalnya `lib/ui/copy.dart`. Bukan gen-l10n. Teks di bawa
 | serveA11y | Servis {server} dari kotak {kotak}. Penerima {penerima}. |
 | undoA11y | Batal poin terakhir. Poin terakhir untuk {sisi}. |
 | undoNoneA11y | Batal poin. Belum ada poin. |
+| snackSaveBusy | Skor masih disimpan. Coba lagi sebentar. |
+| snackPointMissed | Poin tidak masuk. Kalau sah, tekan lagi setelah hasil tadi tampil. |
+| snackPointMissedUndo | Poin tidak masuk. Tekan lagi setelah batal selesai. |
 | gameOver | Game {n} selesai |
 | sideLead | {sisi} unggul {a}–{b} |
 | nextGame | Lanjut |
