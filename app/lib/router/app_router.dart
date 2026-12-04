@@ -2,7 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../screens/route_scaffold.dart';
+import '../screens/history_screen.dart';
+import '../screens/home_screen.dart';
+import '../screens/match_detail_screen.dart';
+import '../screens/match_setup_screen.dart';
+import '../screens/player_form_screen.dart';
+import '../screens/players_screen.dart';
+import '../screens/scoreboard_screen.dart';
+import '../ui/copy.dart';
+import '../widgets/app_components.dart';
 import '../widgets/app_states.dart';
 
 abstract final class AppRoutes {
@@ -24,61 +32,40 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, state) => const _RouteErrorScreen(),
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) {
-          return _AppNavigation(navigationShell: navigationShell);
-        },
+        builder: (context, state, shell) => _AppNavigation(shell: shell),
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/',
                 name: AppRoutes.home,
-                builder: (context, state) => RouteScaffold(
-                  title: 'Beranda',
-                  body: AppEmptyState(
-                    icon: Icons.scoreboard_outlined,
-                    title: 'Belum ada pertandingan',
-                    action: FilledButton(
-                      key: const ValueKey('new_match'),
-                      onPressed: () => context.pushNamed(AppRoutes.newMatch),
-                      child: const Text('Mulai pertandingan'),
-                    ),
-                  ),
-                ),
+                builder: (context, state) => const HomeScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/players',
+                path: '/pemain',
                 name: AppRoutes.players,
-                builder: (context, state) => RouteScaffold(
-                  title: 'Pemain',
-                  body: AppEmptyState(
-                    icon: Icons.group_outlined,
-                    title: 'Belum ada pemain',
-                    action: FilledButton(
-                      key: const ValueKey('add_player'),
-                      onPressed: () => context.pushNamed(AppRoutes.newPlayer),
-                      child: const Text('Tambah pemain'),
-                    ),
-                  ),
-                ),
+                builder: (context, state) => const PlayersScreen(),
                 routes: [
                   GoRoute(
                     parentNavigatorKey: rootNavigatorKey,
-                    path: 'new',
+                    path: 'baru',
                     name: AppRoutes.newPlayer,
-                    builder: (context, state) =>
-                        const RouteScaffold(title: 'Tambah pemain'),
+                    builder: (context, state) => const PlayerFormScreen(),
                   ),
                   GoRoute(
                     parentNavigatorKey: rootNavigatorKey,
-                    path: ':id/edit',
+                    path: ':id',
                     name: AppRoutes.editPlayer,
-                    builder: (context, state) =>
-                        const RouteScaffold(title: 'Ubah pemain'),
+                    builder: (context, state) {
+                      final id = _routeId(state);
+                      return id == null
+                          ? const _RouteErrorScreen()
+                          : PlayerFormScreen(playerId: id);
+                    },
                   ),
                 ],
               ),
@@ -87,36 +74,38 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/history',
+                path: '/riwayat',
                 name: AppRoutes.history,
-                builder: (context, state) => const RouteScaffold(
-                  title: 'Riwayat',
-                  body: AppEmptyState(
-                    icon: Icons.history,
-                    title: 'Belum ada riwayat pertandingan',
-                  ),
-                ),
+                builder: (context, state) => const HistoryScreen(),
               ),
             ],
           ),
         ],
       ),
       GoRoute(
-        path: '/match/new',
+        path: '/pertandingan/baru',
         name: AppRoutes.newMatch,
-        builder: (context, state) =>
-            const RouteScaffold(title: 'Pertandingan baru'),
+        builder: (context, state) => const MatchSetupScreen(),
       ),
       GoRoute(
-        path: '/match/:id/live',
+        path: '/pertandingan/:id/skor',
         name: AppRoutes.liveMatch,
-        builder: (context, state) => const RouteScaffold(title: 'Papan skor'),
+        builder: (context, state) {
+          final id = _routeId(state);
+          return id == null
+              ? const _RouteErrorScreen()
+              : ScoreboardScreen(matchId: id);
+        },
       ),
       GoRoute(
-        path: '/match/:id',
+        path: '/pertandingan/:id',
         name: AppRoutes.matchDetail,
-        builder: (context, state) =>
-            const RouteScaffold(title: 'Detail pertandingan'),
+        builder: (context, state) {
+          final id = _routeId(state);
+          return id == null
+              ? const _RouteErrorScreen()
+              : MatchDetailScreen(matchId: id);
+        },
       ),
     ],
   );
@@ -124,41 +113,82 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-class _AppNavigation extends StatelessWidget {
-  const _AppNavigation({required this.navigationShell});
+int? _routeId(GoRouterState state) {
+  final id = int.tryParse(state.pathParameters['id'] ?? '');
+  return id != null && id > 0 ? id : null;
+}
 
-  final StatefulNavigationShell navigationShell;
+class _AppNavigation extends StatelessWidget {
+  const _AppNavigation({required this.shell});
+
+  final StatefulNavigationShell shell;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
+      body: shell,
+      bottomNavigationBar: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: colors.outline)),
         ),
-        destinations: const [
-          NavigationDestination(
-            key: ValueKey('nav_home'),
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Beranda',
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: (index) => shell.goBranch(
+            index,
+            initialLocation: index == shell.currentIndex,
           ),
-          NavigationDestination(
-            key: ValueKey('nav_players'),
-            icon: Icon(Icons.group_outlined),
-            selectedIcon: Icon(Icons.group),
-            label: 'Pemain',
-          ),
-          NavigationDestination(
-            key: ValueKey('nav_history'),
-            icon: Icon(Icons.history),
-            label: 'Riwayat',
-          ),
-        ],
+          destinations: const [
+            NavigationDestination(
+              key: ValueKey('nav_home'),
+              icon: _NavIcon(Icons.home_outlined),
+              selectedIcon: _NavIcon(Icons.home_outlined, selected: true),
+              label: AppCopy.navHome,
+            ),
+            NavigationDestination(
+              key: ValueKey('nav_players'),
+              icon: _NavIcon(Icons.person_outline),
+              selectedIcon: _NavIcon(Icons.person_outline, selected: true),
+              label: AppCopy.navPlayers,
+            ),
+            NavigationDestination(
+              key: ValueKey('nav_history'),
+              icon: _NavIcon(Icons.history),
+              selectedIcon: _NavIcon(Icons.history, selected: true),
+              label: AppCopy.navHistory,
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _NavIcon extends StatelessWidget {
+  const _NavIcon(this.icon, {this.selected = false});
+
+  final IconData icon;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 16,
+          height: 3,
+          decoration: BoxDecoration(
+            color: selected
+                ? Theme.of(context).colorScheme.primary
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Icon(icon),
+      ],
     );
   }
 }
@@ -168,11 +198,11 @@ class _RouteErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RouteScaffold(
-      title: 'Papan Skor Bulutangkis',
+    return AppScaffold(
+      title: AppCopy.appName,
       body: AppErrorState(
-        title: 'Halaman tidak ditemukan',
-        retryLabel: 'Kembali ke Beranda',
+        title: AppCopy.routeNotFound,
+        retryLabel: AppCopy.homeBack,
         onRetry: () => context.goNamed(AppRoutes.home),
       ),
     );
