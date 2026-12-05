@@ -16,6 +16,23 @@ Skor Kok adalah aplikasi Android untuk mencatat skor pertandingan bulutangkis tu
 3. Tekan tombol poin pada sisi yang menang reli. Papan skor menampilkan sisi dan kotak servis berikutnya. Gunakan **Batal poin** untuk membatalkan poin terakhir.
 4. Buka **Riwayat** untuk melihat hasil, skor tiap gim, dan rekor poin beruntun. Nama turnamen dan catatan pertandingan bisa diubah dari detail pertandingan.
 
+## Tangkapan layar
+
+Tangkapan layar diambil pada emulator Android 11. APK rilis dari revisi kode aplikasi yang sama juga dipasang dan diuji di emulator tersebut.
+
+| Layar | Keterangan |
+| --- | --- |
+| <img src="app/docs/screenshots/01-beranda.png" width="260"> | **Beranda.** Menampilkan pertandingan terakhir dan tombol untuk memulai pertandingan baru. |
+| <img src="app/docs/screenshots/02-daftar-pemain.png" width="260"> | **Daftar pemain.** Pemain bisa ditambah, diubah, atau dihapus dari menu tiap baris. |
+| <img src="app/docs/screenshots/04-pengaturan-pertandingan.png" width="260"> | **Pertandingan baru.** Pilih tunggal atau ganda, susunan pemain, dan sisi yang servis pertama. |
+| <img src="app/docs/screenshots/05-papan-tunggal.png" width="260"> | **Papan skor tunggal.** Ketuk sisi yang menang reli; skor, sisi servis, dan kotak servis ikut berubah. |
+| <img src="app/docs/screenshots/12-papan-ganda.png" width="260"> | **Papan skor ganda.** Nama kedua pemain tampil dan urutan servis mengikuti aturan ganda. |
+| <img src="app/docs/screenshots/06-papan-lanskap.png" width="260"> | **Mode lanskap.** Papan skor berputar tanpa kehilangan poin, dengan panel servis dan penerima. |
+| <img src="app/docs/screenshots/07-game-selesai-lanskap.png" width="260"> | **Gim selesai.** Ringkasan skor gim dan pilihan lanjut ke gim berikutnya atau batalkan poin terakhir. |
+| <img src="app/docs/screenshots/09-hasil.png" width="260"> | **Hasil pertandingan.** Skor tiap gim, poin beruntun terpanjang, dan jalannya reli. |
+| <img src="app/docs/screenshots/14-riwayat.png" width="260"> | **Riwayat.** Pertandingan berjalan dan selesai, bisa disaring tunggal atau ganda. |
+| <img src="app/docs/screenshots/13-pemain-aktif-ditolak.png" width="260"> | **Penjagaan data.** Pemain yang sedang bertanding tidak bisa dihapus sampai pertandingannya selesai. |
+
 ## Menjalankan dari kode sumber
 
 Siapkan Flutter stable 3.50.1 dengan Dart 3.14, Android SDK, dan perangkat atau emulator Android. Gunakan `flutter doctor` untuk memeriksa konfigurasi.
